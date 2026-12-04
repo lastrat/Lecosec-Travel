@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Post;
 use App\Models\ServiceRequest;
 use App\Models\VisitorLog;
+use App\Support\PostStats;
 use App\Support\Site;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -63,7 +65,25 @@ class DashboardController extends Controller
             ->sortBy(fn ($r) => ($r->service_specific['rdv_date'] ?? '') . ' ' . ($r->service_specific['rdv_time'] ?? ''))
             ->take(6)->values();
 
+        // Audience des articles (Conseils & actualités) : articles en ligne + ceux qui ont déjà été lus.
+        $posts = Post::orderByDesc('published_at')->get();
+        $postStats = PostStats::forPosts($posts);
+        $articles = $posts
+            ->filter(fn (Post $p) => $p->status() === 'online' || $postStats[$p->id]['total'] > 0)
+            ->map(fn (Post $p) => ['post' => $p] + $postStats[$p->id])
+            ->sortByDesc(fn ($a) => [$a['d30'], $a['total']])
+            ->values();
+        $articleTotals = [
+            'd30' => $articles->sum('d30'),
+            'prev30' => $articles->sum('prev30'),
+            'd7' => $articles->sum('d7'),
+            'total' => $articles->sum('total'),
+            'series' => array_map(fn (...$days) => array_sum($days), ...($articles->pluck('series')->all() ?: [array_fill(0, PostStats::PERIOD, 0)])),
+        ];
+
         return view('admin.dashboard', [
+            'articles' => $articles,
+            'articleTotals' => $articleTotals,
             'appointments' => $appointments,
             'offersOnline' => \App\Models\Offer::visible()->count(),
             'postsOnline' => \App\Models\Post::visible()->count(),

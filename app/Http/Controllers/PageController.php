@@ -161,29 +161,6 @@ class PageController extends Controller
         return view('pages.legal', ['legal' => $legal, 'page' => $page]);
     }
 
-    public function sitemap(): Response
-    {
-        $urls = [
-            route('home'), route('about'), route('team'), route('services'), route('offers'),
-            route('blog'), route('faq'), route('eligibility'), route('appointment'), route('contact'),
-            route('terms'), route('privacy'), route('cgv'),
-        ];
-
-        foreach (array_keys(Site::content('services', [])) as $key) {
-            $urls[] = route('service.show', $key);
-        }
-        foreach ($this->offersQuery()->get() as $offer) {
-            $urls[] = route('offers.show', $offer);
-        }
-        foreach (Post::visible()->get() as $post) {
-            $urls[] = route('blog.show', $post);
-        }
-
-        return response()
-            ->view('sitemap', ['urls' => $urls])
-            ->header('Content-Type', 'application/xml');
-    }
-
     /** Offres en ligne : publiées et non expirées. */
     private function offersQuery()
     {

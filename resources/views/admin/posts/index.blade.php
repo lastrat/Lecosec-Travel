@@ -57,6 +57,7 @@
                             @if ($post->t('category', 'fr')) <span>{{ $post->t('category', 'fr') }}</span> · @endif
                             <span>{{ $post->published_at->locale('fr')->isoFormat('D MMM YYYY') }}</span>
                             @if (empty($post->content['en']['title'])) · <span class="text-amber-600">pas de version anglaise</span> @endif
+                            · <span class="inline-flex items-center gap-1 text-ink-500" title="Lectures sur 30 jours / depuis le début"><x-icon name="eye" size="12" /> {{ $stats[$post->id]['d30'] }} lecture(s) sur 30 j · {{ $stats[$post->id]['total'] }} au total</span>
                         </div>
                         <a href="{{ route('admin.posts.edit', $post->id) }}" class="mt-1 block font-semibold leading-snug text-ink-900 hover:text-accent">{{ $post->t('title', 'fr') }}</a>
                         <p class="mt-0.5 line-clamp-1 text-sm text-ink-500">{{ $post->t('excerpt', 'fr') }}</p>

@@ -139,6 +139,9 @@
         @endif
     </div>
 
+    {{-- Audience des articles --}}
+    @include('admin.partials.article-stats')
+
     <div class="mt-6 grid gap-6 xl:grid-cols-3">
         {{-- Dernières demandes --}}
         <div class="adm-card overflow-hidden xl:col-span-2">

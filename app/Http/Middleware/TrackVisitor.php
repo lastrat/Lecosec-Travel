@@ -2,11 +2,12 @@
 
 namespace App\Http\Middleware;
 
-use Closure;
 use App\Models\VisitorLog;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Closure;
 use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
 
 class TrackVisitor
 {
@@ -14,9 +15,16 @@ class TrackVisitor
     {
         $response = $next($request);
 
-        // Only track GET requests for pages (not admin, API, or assets)
+        // Uniquement les pages publiques affichées (GET 200), hors admin, fichiers techniques,
+        // robots d'indexation et administrateur connecté (ses aperçus ne comptent pas comme des vues).
         $ignored = ['admin', 'admin/*', 'langue/*', 'sitemap.xml', 'robots.txt', 'storage/*', 'build/*'];
-        if ($request->isMethod('GET') && !$request->is(...$ignored) && $response->getStatusCode() === 200) {
+        if (
+            $request->isMethod('GET')
+            && $response->getStatusCode() === 200
+            && !$request->is(...$ignored)
+            && !VisitorLog::isBot($request->userAgent())
+            && !Auth::guard('admin')->check()
+        ) {
             try {
                 VisitorLog::create([
                     'ip' => $request->ip(),
@@ -25,7 +33,7 @@ class TrackVisitor
                     'referer' => mb_substr((string) $request->headers->get('referer'), 0, 250),
                 ]);
             } catch (Exception $e) {
-                // Silently fail if tracking table doesn't exist yet
+                // Table absente (avant migration) : on n'empêche jamais l'affichage de la page.
             }
         }
 

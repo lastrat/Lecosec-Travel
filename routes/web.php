@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ServiceRequestController;
 use Illuminate\Support\Facades\Route;
 
@@ -79,9 +80,8 @@ foreach ([
 Route::get('/destinations/{any}', fn () => redirect('/nos-services', 301))->where('any', '.*');
 Route::get('/business-travel/{any}', fn () => redirect('/nos-services', 301))->where('any', '.*');
 
-Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
-Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /admin\n\nSitemap: " . route('sitemap') . "\n")
-    ->header('Content-Type', 'text/plain'))->name('robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 Route::get('/langue/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 

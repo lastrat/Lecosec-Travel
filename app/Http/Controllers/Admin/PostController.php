@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Post;
+use App\Models\VisitorLog;
 use App\Support\ImageUpload;
+use App\Support\PostStats;
 use App\Support\Site;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,6 +31,7 @@ class PostController extends Controller
 
         return view('admin.posts.index', [
             'posts' => $list,
+            'stats' => PostStats::forPosts($posts),
             'counts' => $posts->countBy(fn (Post $p) => $p->status()),
             'total' => $posts->count(),
             'filter' => $filter,
@@ -156,6 +159,7 @@ class PostController extends Controller
             'published' => $request->boolean('published'),
         ]);
 
+        $oldSlug = $post->getOriginal('slug');
         $old = $post->image;
         if ($request->hasFile('image')) {
             $post->image = ImageUpload::store($request->file('image'), 'articles', $post->slug, 1800);
@@ -166,6 +170,11 @@ class PostController extends Controller
         }
 
         $post->save();
+
+        // Adresse modifiée : les statistiques de lecture suivent l'article.
+        if ($oldSlug && $oldSlug !== $post->slug) {
+            VisitorLog::where('page', '/conseils/' . $oldSlug)->update(['page' => '/conseils/' . $post->slug]);
+        }
 
         if ($old && $old !== $post->image) {
             $this->deleteImageIfUnused($old);
