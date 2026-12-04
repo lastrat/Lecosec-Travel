@@ -1,0 +1,255 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    /* Charte LECOSEC par défaut, calculée par Theme::variables() (surchargée par l'administration : app/Support/Theme.php) */
+    :root {
+        --c-ink-50: 243 244 248;
+        --c-ink-100: 231 234 241;
+        --c-ink-200: 209 215 227;
+        --c-ink-300: 165 177 201;
+        --c-ink-400: 119 136 174;
+        --c-ink-500: 83 104 152;
+        --c-ink-600: 61 85 139;
+        --c-ink-700: 44 71 129;
+        --c-ink-800: 28 56 119;
+        --c-ink-900: 13 43 110;
+        --c-ink-950: 8 26 66;
+        --c-accent: 227 30 36;
+        --c-accent-soft: 252 230 231;
+        --c-accent-dark: 177 23 28;
+        --c-accent-hover: 191 25 30;
+        --c-paper: 246 248 252;
+        --c-soft: 235 237 241;
+        --c-line: 225 227 231;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 6rem;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-paper text-ink-700 antialiased;
+        font-feature-settings: 'cv11', 'ss01';
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-display font-bold text-ink-900;
+    }
+
+    ::selection {
+        @apply bg-accent text-white;
+    }
+
+    :focus-visible {
+        @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-paper;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .container {
+        @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+    }
+
+    .section {
+        @apply py-20 md:py-28;
+    }
+
+    .eyebrow {
+        @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-accent;
+    }
+
+    .eyebrow::before {
+        content: '';
+        @apply h-px w-6 bg-current;
+    }
+
+    .lead {
+        @apply text-lg leading-relaxed text-ink-600 md:text-xl;
+    }
+
+    /* Boutons */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition duration-200 ease-expo-out focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply btn bg-ink-900 text-white hover:bg-ink-700;
+    }
+
+    .btn-accent {
+        @apply btn bg-accent text-white hover:bg-accentHover;
+    }
+
+    .btn-ghost {
+        @apply btn border border-ink-200 bg-white/60 text-ink-900 hover:border-ink-900 hover:bg-white;
+    }
+
+    .btn-light {
+        @apply btn bg-white text-ink-900 hover:bg-paper;
+    }
+
+    .btn-outline-light {
+        @apply btn border border-white/25 text-white hover:border-white hover:bg-white/5;
+    }
+
+    .btn-whatsapp {
+        @apply btn bg-whatsapp text-white hover:brightness-110;
+    }
+
+    .link-arrow {
+        @apply inline-flex items-center gap-1.5 text-sm font-medium text-ink-900 underline-offset-4 transition-colors hover:text-accent hover:underline;
+    }
+
+    .link-arrow svg {
+        @apply transition-transform duration-200;
+    }
+
+    .link-arrow:hover svg {
+        @apply translate-x-0.5;
+    }
+
+    /* Champs */
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-ink-800;
+    }
+
+    .input-field {
+        @apply block w-full rounded-xl border border-line bg-white px-4 py-3 text-[15px] text-ink-900 placeholder-ink-300 shadow-sm transition focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900/10;
+    }
+
+    .textarea-field {
+        @apply input-field min-h-[140px] resize-y;
+    }
+
+    .input-error {
+        @apply border-red-500 focus:border-red-600 focus:ring-red-500/15;
+    }
+
+    .field-error {
+        @apply mt-1.5 text-sm text-red-700;
+    }
+
+    /* Surfaces */
+    .card {
+        @apply rounded-2xl border border-line bg-white;
+    }
+
+    .hairline {
+        @apply border-line;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink-600;
+    }
+
+    /* Texte long (articles, pages légales) */
+    .prose-content p {
+        @apply mb-5 text-[17px] leading-[1.75] text-ink-700;
+    }
+
+    .prose-content h2 {
+        @apply mb-3 mt-10 text-2xl;
+    }
+
+    .prose-content ul {
+        @apply mb-6 space-y-2 pl-1;
+    }
+
+    .prose-content li {
+        @apply relative pl-6 text-[17px] leading-[1.7] text-ink-700;
+    }
+
+    .prose-content li::before {
+        content: '';
+        @apply absolute left-0 top-[0.7em] h-1.5 w-1.5 rounded-full bg-accent;
+    }
+
+    /* Tableaux (preuves de fonds…) */
+    .data-table {
+        @apply w-full overflow-hidden rounded-2xl border border-line bg-white text-sm;
+    }
+
+    .data-table th {
+        @apply bg-ink-900 px-5 py-3 text-left font-semibold text-white;
+    }
+
+    .data-table td {
+        @apply border-t border-line px-5 py-3 text-ink-700;
+    }
+
+    .data-table tr:nth-child(even) td {
+        @apply bg-paper;
+    }
+    /* ---------- Administration ---------- */
+    .adm-card {
+        @apply rounded-2xl border border-ink-100 bg-white shadow-[0_1px_2px_rgb(var(--c-ink-900)/0.04)];
+    }
+
+    .adm-input {
+        @apply block w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 placeholder-ink-300 transition focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900/10;
+    }
+
+    .adm-label {
+        @apply mb-1 block text-xs font-medium uppercase tracking-wide text-ink-500;
+    }
+
+    .adm-btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .adm-btn-primary {
+        @apply adm-btn bg-ink-900 text-white hover:bg-ink-700;
+    }
+
+    .adm-btn-accent {
+        @apply adm-btn bg-accent text-white hover:bg-accentHover;
+    }
+
+    .adm-btn-ghost {
+        @apply adm-btn border border-ink-200 bg-white text-ink-800 hover:border-ink-400 hover:bg-ink-50;
+    }
+
+    .adm-btn-danger {
+        @apply adm-btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
+    }
+
+    .adm-th {
+        @apply px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-ink-400;
+    }
+
+    .adm-td {
+        @apply px-4 py-3 align-middle text-sm text-ink-700;
+    }
+
+    .adm-pill {
+        @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium;
+    }
+}
+
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+
+    .text-pretty {
+        text-wrap: pretty;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
