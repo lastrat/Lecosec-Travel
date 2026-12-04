@@ -29,9 +29,11 @@ class SeoController extends Controller
             'Disallow: /demandes',
             'Disallow: /api/',
             '',
-            '# Pages de résultats filtrés (doublons de /offres)',
+            '# Résultats filtrés, recherches et tris (doublons de /offres)',
             'Disallow: /*?categorie=',
             'Disallow: /*?service=',
+            'Disallow: /*?q=',
+            'Disallow: /*?tri=',
             '',
             'Sitemap: ' . route('sitemap'),
         ];

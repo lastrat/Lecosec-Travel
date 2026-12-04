@@ -7,7 +7,7 @@ use App\Models\Offer;
 use App\Models\Post;
 use App\Support\Site;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -72,16 +72,54 @@ class PageController extends Controller
 
     public function offers(Request $request): View
     {
-        $offers = $this->offersQuery()->get();
-        $category = $request->query('categorie');
-        $categories = $offers->pluck('category')->unique()->values();
+        $all = $this->offersQuery()->get();
+        $categories = $all->pluck('category')->unique()->values();
+        $category = $categories->contains($request->query('categorie')) ? $request->query('categorie') : null;
+        $q = Str::limit(trim((string) $request->query('q', '')), 80, '');
+        $sort = in_array($request->query('tri'), ['price', 'date'], true) ? $request->query('tri') : 'recommended';
+
+        $offers = $all
+            ->when($category, fn ($c) => $c->where('category', $category))
+            ->when($q !== '', fn ($c) => $c->filter(fn (Offer $o) => $this->offerMatches($o, $q)));
+
+        $offers = match ($sort) {
+            // Offres sans prix ou sans date à la fin.
+            'price' => $offers->sortBy(fn (Offer $o) => $o->price_from ?? PHP_INT_MAX),
+            'date' => $offers->sortBy(fn (Offer $o) => $o->starts_at?->timestamp ?? PHP_INT_MAX),
+            default => $offers,
+        };
 
         return view('pages.offers', [
             'page' => Site::content('offers_page'),
-            'offers' => $category && $categories->contains($category) ? $offers->where('category', $category) : $offers,
+            'offers' => $offers->values(),
             'categories' => $categories,
             'category' => $category,
+            'q' => $q,
+            'sort' => $sort,
         ]);
+    }
+
+    /** Recherche sans accents ni majuscules, dans les deux langues ; tous les mots doivent être trouvés. */
+    private function offerMatches(Offer $offer, string $q): bool
+    {
+        $normalize = fn (string $text) => Str::lower(Str::ascii($text));
+        $haystack = [];
+        foreach (['fr', 'en'] as $locale) {
+            foreach (['title', 'summary', 'destination', 'departure', 'duration', 'dates', 'price', 'included', 'highlights'] as $field) {
+                $value = $offer->content[$locale][$field] ?? null;
+                $haystack[] = is_array($value) ? implode(' ', $value) : (string) $value;
+            }
+            $haystack[] = Offer::CATEGORIES[$offer->category][$locale] ?? '';
+        }
+        $haystack = $normalize(implode(' ', $haystack));
+
+        foreach (preg_split('/\s+/', $normalize($q), -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            if (!str_contains($haystack, $word)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function offer(Offer $offer): View
