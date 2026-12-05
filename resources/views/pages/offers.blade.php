@@ -9,6 +9,11 @@
              :crumbs="[['label' => __('ui.nav.offers')]]">
     <a href="{{ Site::whatsapp() }}" target="_blank" rel="noopener" class="btn-whatsapp !px-7 !py-4"><x-icon name="whatsapp" :size="17" /> WhatsApp</a>
     <a href="{{ route('service.show', 'circuits-touristiques-et-sejours') }}" class="btn-ghost !px-7 !py-4">{{ __('content.services.circuits-touristiques-et-sejours.nav') }} <x-icon name="arrow-right" :size="16" /></a>
+    <x-slot:aside>
+        <x-hero-mosaic :images="$heroOffers->map(fn ($o) => ['src' => $o->imageUrl(), 'alt' => $o->t('title')])->all()">
+            <p class="flex items-center gap-2 font-semibold text-ink-900"><x-icon name="plane" :size="18" class="text-accent" /> {{ trans_choice('ui.hero.offers', $offersCount, ['count' => $offersCount]) }}</p>
+        </x-hero-mosaic>
+    </x-slot:aside>
 </x-page-hero>
 
 <section class="section">

@@ -23,7 +23,7 @@
 
 @section('content')
 
-<x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :lead="$page['lead']" :crumbs="[['label' => __('ui.nav.contact')]]" />
+<x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :lead="$page['lead']" :image="Site::image('office')" :crumbs="[['label' => __('ui.nav.contact')]]" />
 
 <section class="section">
     <div class="container grid gap-12 lg:grid-cols-12">

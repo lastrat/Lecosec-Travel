@@ -204,6 +204,21 @@ return [
         'label' => 'Cookies',
     ],
 
+    'hero' => [
+        'from_label' => 'Au départ de',
+        'from' => 'Douala',
+        'to_label' => 'Vers',
+        'to' => 'Canada & monde',
+        'visit_us' => 'Nous rendre visite',
+        'team' => ':count conseillers à votre écoute',
+        'team_place' => 'À Douala – Bonamoussadi',
+        'offers' => '{0} Nouvelles offres bientôt|{1} :count offre en ce moment|[2,*] :count offres en ce moment',
+        'articles' => '{1} :count article|[2,*] :count articles',
+        'articles_sub' => 'Visas, Canada, voyages',
+        'faq' => '{1} :count réponse|[2,*] :count réponses',
+        'faq_sub' => 'Et l’assistant en ligne 7j/7',
+    ],
+
     'mail' => [
         'subject' => 'Nouvelle demande — :type — :name',
         'intro' => 'Nouvelle demande reçue sur le site.',

@@ -13,7 +13,26 @@
 @section('content')
 
 <x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :lead="$page['lead']"
-             :crumbs="[['label' => __('ui.nav.faq')]]" />
+             :crumbs="[['label' => __('ui.nav.faq')]]">
+    @if (count($faq) >= 2)
+        <x-slot:aside>
+            {{-- Aperçu façon conversation, avec deux vraies questions de la FAQ --}}
+            <div class="relative ml-auto w-full max-w-[460px] space-y-4">
+                @foreach (array_slice($faq, 0, 2) as $item)
+                    <div class="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-md bg-ink-900 px-5 py-3.5 text-sm font-medium text-white shadow-soft">{{ $item['question'] }}</div>
+                    <div class="flex items-end gap-3">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white"><x-icon name="message-circle" :size="17" /></span>
+                        <div class="max-w-[85%] rounded-3xl rounded-bl-md border border-line bg-white px-5 py-3.5 text-sm text-ink-600 shadow-soft"><span class="line-clamp-3">{{ $item['answer'] }}</span></div>
+                    </div>
+                @endforeach
+                <div class="flex items-center justify-between rounded-2xl border border-line bg-white px-5 py-3.5 shadow-soft-lg">
+                    <p class="font-semibold text-ink-900">{{ trans_choice('ui.hero.faq', count($faq), ['count' => count($faq)]) }}</p>
+                    <p class="text-sm text-ink-500">{{ __('ui.hero.faq_sub') }}</p>
+                </div>
+            </div>
+        </x-slot:aside>
+    @endif
+</x-page-hero>
 
 <section class="section" x-data="{
         q: '',

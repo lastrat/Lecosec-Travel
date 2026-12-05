@@ -6,7 +6,16 @@
 @section('content')
 
 <x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :lead="$page['lead']"
-             :crumbs="[['label' => __('ui.nav.blog')]]" />
+             :crumbs="[['label' => __('ui.nav.blog')]]">
+    @if ($articles->isNotEmpty())
+        <x-slot:aside>
+            <x-hero-mosaic :images="$articles->filter(fn ($p) => $p->imageUrl())->take(3)->map(fn ($p) => ['src' => $p->imageUrl(), 'alt' => $p->t('title')])->values()->all()">
+                <p class="flex items-center gap-2 font-semibold text-ink-900"><x-icon name="book-open" :size="18" class="text-accent" /> {{ trans_choice('ui.hero.articles', $articles->count(), ['count' => $articles->count()]) }}</p>
+                <p class="mt-0.5 text-sm text-ink-500">{{ __('ui.hero.articles_sub') }}</p>
+            </x-hero-mosaic>
+        </x-slot:aside>
+    @endif
+</x-page-hero>
 
 @php
     $categories = $articles->map(fn ($p) => $p->t('category'))->filter()->unique()->values();

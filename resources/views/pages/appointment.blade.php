@@ -11,7 +11,9 @@
 
 @section('content')
 
-<x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :lead="$page['lead']" :crumbs="[['label' => __('ui.nav.appointment')]]" />
+<x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :lead="$page['lead']" :crumbs="[['label' => __('ui.nav.appointment')]]">
+    <x-slot:aside><x-hero-contact /></x-slot:aside>
+</x-page-hero>
 
 <section class="section">
     <div class="container grid gap-12 lg:grid-cols-12">

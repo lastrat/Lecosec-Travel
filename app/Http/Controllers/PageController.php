@@ -96,6 +96,9 @@ class PageController extends Controller
             'category' => $category,
             'q' => $q,
             'sort' => $sort,
+            // Visuel de l'en-tête : les 3 premières offres en ligne (indépendant des filtres).
+            'heroOffers' => $all->filter(fn (Offer $o) => $o->imageUrl())->take(3)->values(),
+            'offersCount' => $all->count(),
         ]);
     }
 

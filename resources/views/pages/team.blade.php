@@ -6,7 +6,15 @@
 @section('content')
 
 <x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :lead="$page['lead']"
-             :crumbs="[['label' => __('ui.nav.agency'), 'url' => route('about')], ['label' => __('ui.nav.team')]]" />
+             :crumbs="[['label' => __('ui.nav.agency'), 'url' => route('about')], ['label' => __('ui.nav.team')]]">
+    <x-slot:aside>
+        <x-hero-mosaic variant="grid" position="object-top"
+                       :images="collect($page['members'])->map(fn ($m, $key) => ['src' => Site::image('team.' . $key), 'alt' => $m['name']])->values()->all()">
+            <p class="flex items-center gap-2 font-semibold text-ink-900"><x-icon name="users" :size="18" class="text-accent" /> {{ __('ui.hero.team', ['count' => count($page['members'])]) }}</p>
+            <p class="mt-0.5 text-sm text-ink-500">{{ __('ui.hero.team_place') }}</p>
+        </x-hero-mosaic>
+    </x-slot:aside>
+</x-page-hero>
 
 <section class="section">
     <div class="container grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

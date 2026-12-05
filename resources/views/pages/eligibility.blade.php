@@ -27,7 +27,7 @@
 
 @section('content')
 
-<x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :lead="$page['lead']"
+<x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :lead="$page['lead']" :image="Site::image('canada')"
              :crumbs="[['label' => __('ui.nav.immigration'), 'url' => route('services') . '#immigration'], ['label' => __('ui.nav.eligibility')]]" />
 
 <section class="section" x-data="eligibility(@js($config))">
