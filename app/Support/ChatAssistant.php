@@ -22,7 +22,7 @@ use Throwable;
 class ChatAssistant
 {
     public const PROVIDERS = [
-        'gemini' => ['https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-2.5-flash-lite'],
+        'gemini' => ['https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-flash-lite-latest'],
         'groq' => ['https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile'],
         'openrouter' => ['https://openrouter.ai/api/v1', 'meta-llama/llama-3.3-70b-instruct:free'],
         'mistral' => ['https://api.mistral.ai/v1', 'mistral-small-latest'],
