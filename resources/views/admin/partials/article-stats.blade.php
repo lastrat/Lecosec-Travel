@@ -20,27 +20,27 @@
         <a href="{{ route('admin.posts') }}" class="text-sm font-medium text-ink-500 hover:text-ink-900">Gérer les articles →</a>
     </div>
 
-    <div class="grid gap-6 border-b border-ink-100 p-6 lg:grid-cols-3">
-        <div class="grid grid-cols-3 gap-4 lg:col-span-1 lg:grid-cols-1 lg:gap-3">
+    <div class="grid gap-6 border-b border-ink-100 p-4 sm:p-6 lg:grid-cols-3">
+        <div class="grid min-w-0 grid-cols-3 gap-3 sm:gap-4 lg:col-span-1 lg:grid-cols-1 lg:gap-3">
             <div>
                 <p class="text-xs text-ink-500">Lectures · 30 jours</p>
-                <p class="mt-0.5 flex items-baseline gap-2"><span class="font-display text-2xl font-bold text-ink-900">{{ number_format($articleTotals['d30'], 0, ',', ' ') }}</span>
+                <p class="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span class="font-display text-xl font-bold text-ink-900 sm:text-2xl">{{ number_format($articleTotals['d30'], 0, ',', ' ') }}</span>
                     <span class="text-xs font-medium {{ $evoClass }}" title="Par rapport aux 30 jours précédents">{{ $evoLabel }}</span></p>
             </div>
             <div>
                 <p class="text-xs text-ink-500">Lectures · 7 jours</p>
-                <p class="mt-0.5 font-display text-2xl font-bold text-ink-900">{{ number_format($articleTotals['d7'], 0, ',', ' ') }}</p>
+                <p class="mt-0.5 font-display text-xl font-bold text-ink-900 sm:text-2xl">{{ number_format($articleTotals['d7'], 0, ',', ' ') }}</p>
             </div>
             <div>
                 <p class="text-xs text-ink-500">Depuis le début</p>
-                <p class="mt-0.5 font-display text-2xl font-bold text-ink-900">{{ number_format($articleTotals['total'], 0, ',', ' ') }}</p>
+                <p class="mt-0.5 font-display text-xl font-bold text-ink-900 sm:text-2xl">{{ number_format($articleTotals['total'], 0, ',', ' ') }}</p>
             </div>
         </div>
-        <div class="lg:col-span-2">
-            <div class="flex items-center justify-between text-xs text-ink-500">
+        <div class="min-w-0 lg:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-ink-500">
                 <span>Lectures par jour, tous articles (30 jours)</span>
                 @if ($best && $best['d30'] > 0)
-                    <span class="truncate pl-3">Le plus lu : <a href="{{ route('admin.posts.edit', $best['post']->id) }}" class="font-medium text-ink-900 hover:text-accent">{{ \Illuminate\Support\Str::limit($best['post']->t('title', 'fr'), 48) }}</a></span>
+                    <span class="min-w-0 max-w-full truncate">Le plus lu : <a href="{{ route('admin.posts.edit', $best['post']->id) }}" class="font-medium text-ink-900 hover:text-accent">{{ \Illuminate\Support\Str::limit($best['post']->t('title', 'fr'), 48) }}</a></span>
                 @endif
             </div>
             <div class="mt-3 flex h-28 items-end gap-[3px]">
@@ -61,16 +61,16 @@
         <p class="px-6 py-8 text-center text-sm text-ink-400">Aucun article en ligne pour le moment.</p>
     @else
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[720px] text-sm">
+            <table class="w-full text-sm md:min-w-[720px]">
                 <thead>
                     <tr class="border-b border-ink-100 text-left text-xs text-ink-500">
-                        <th class="px-6 py-3 font-medium">Article</th>
-                        <th class="px-3 py-3 text-right font-medium">7 j</th>
-                        <th class="px-3 py-3 text-right font-medium">30 j</th>
-                        <th class="px-3 py-3 text-right font-medium" title="Nombre de visiteurs différents sur 30 jours">Visiteurs 30 j</th>
-                        <th class="px-3 py-3 text-right font-medium">Total</th>
-                        <th class="px-3 py-3 font-medium">Tendance 30 j</th>
-                        <th class="px-6 py-3"></th>
+                        <th class="px-4 py-3 font-medium sm:px-6">Article</th>
+                        <th class="w-12 px-2 py-3 text-right font-medium sm:w-auto sm:px-3">7 j</th>
+                        <th class="w-16 px-2 py-3 pr-4 text-right font-medium sm:w-auto sm:px-3">30 j</th>
+                        <th class="hidden px-3 py-3 text-right font-medium sm:table-cell" title="Nombre de visiteurs différents sur 30 jours">Visiteurs 30 j</th>
+                        <th class="hidden px-3 py-3 text-right font-medium sm:table-cell">Total</th>
+                        <th class="hidden px-3 py-3 font-medium md:table-cell">Tendance 30 j</th>
+                        <th class="hidden px-6 py-3 sm:table-cell"></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-ink-50">
@@ -81,7 +81,7 @@
                             [$e, $eClass] = $evolution($a['d30'], $a['prev30']);
                         @endphp
                         <tr class="hover:bg-ink-50/60" @if ($i >= 8) x-show="all" x-cloak @endif>
-                            <td class="max-w-0 px-6 py-3">
+                            <td class="max-w-0 px-4 py-3 sm:px-6">
                                 <a href="{{ route('admin.posts.edit', $post->id) }}" class="block truncate font-medium text-ink-900 hover:text-accent">{{ $post->t('title', 'fr') }}</a>
                                 <p class="mt-0.5 flex items-center gap-2 truncate text-xs text-ink-400">
                                     @isset($pills[$post->status()]) <span class="adm-pill {{ $pills[$post->status()][1] }}">{{ $pills[$post->status()][0] }}</span> @endisset
@@ -89,20 +89,20 @@
                                 </p>
                             </td>
                             <td class="px-3 py-3 text-right tabular-nums text-ink-600">{{ $a['d7'] }}</td>
-                            <td class="px-3 py-3 text-right tabular-nums">
+                            <td class="px-3 py-3 pr-4 text-right tabular-nums sm:pr-3">
                                 <span class="font-semibold text-ink-900">{{ $a['d30'] }}</span>
                                 <span class="block text-[11px] {{ $eClass }}">{{ $e }}</span>
                             </td>
-                            <td class="px-3 py-3 text-right tabular-nums text-ink-600">{{ $a['unique30'] }}</td>
-                            <td class="px-3 py-3 text-right tabular-nums text-ink-600">{{ $a['total'] }}</td>
-                            <td class="px-3 py-3">
+                            <td class="hidden px-3 py-3 text-right tabular-nums text-ink-600 sm:table-cell">{{ $a['unique30'] }}</td>
+                            <td class="hidden px-3 py-3 text-right tabular-nums text-ink-600 sm:table-cell">{{ $a['total'] }}</td>
+                            <td class="hidden px-3 py-3 md:table-cell">
                                 <div class="flex h-8 w-36 items-end gap-px" title="Lectures par jour sur 30 jours">
                                     @foreach ($a['series'] as $c)
                                         <span class="flex-1 rounded-t-sm {{ $c ? 'bg-ink-800' : 'bg-ink-100' }}" style="height: {{ $c ? max(12, $c / $maxSpark * 100) : 6 }}%"></span>
                                     @endforeach
                                 </div>
                             </td>
-                            <td class="whitespace-nowrap px-6 py-3 text-right">
+                            <td class="hidden whitespace-nowrap px-6 py-3 text-right sm:table-cell">
                                 <a href="{{ route('blog.show', $post) }}" target="_blank" rel="noopener" class="inline-flex text-ink-400 hover:text-ink-900" title="Voir l’article"><x-icon name="external-link" size="15" /></a>
                             </td>
                         </tr>

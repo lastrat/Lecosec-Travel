@@ -129,7 +129,7 @@
                         $date = \Illuminate\Support\Carbon::parse($d['rdv_date']);
                         $mode = ['bureau' => 'Au bureau', 'telephone' => 'Téléphone', 'whatsapp' => 'WhatsApp'][$d['mode'] ?? ''] ?? '';
                     @endphp
-                    <a href="{{ route('admin.demande.detail', $r->id) }}" class="flex items-center gap-4 px-6 py-4 transition hover:bg-ink-50/60">
+                    <a href="{{ route('admin.demande.detail', $r->id) }}" class="flex min-w-0 items-center gap-3 px-4 py-4 transition hover:bg-ink-50/60 sm:gap-4 sm:px-6">
                         <span class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl {{ $date->isToday() || $date->isTomorrow() ? 'bg-accent text-white' : 'bg-ink-900 text-white' }}">
                             <span class="text-[10px] font-semibold uppercase leading-none">{{ $date->locale('fr')->isoFormat('MMM') }}</span>
                             <span class="font-display text-xl font-bold leading-tight">{{ $date->day }}</span>
@@ -160,7 +160,7 @@
                 <a href="{{ route('admin.demandes') }}" class="text-sm font-medium text-ink-500 hover:text-ink-900">Tout voir →</a>
             </div>
             @forelse ($recent as $r)
-                <a href="{{ route('admin.demande.detail', $r->id) }}" class="flex items-center gap-4 border-b border-ink-50 px-6 py-3.5 transition last:border-0 hover:bg-ink-50/60">
+                <a href="{{ route('admin.demande.detail', $r->id) }}" class="flex min-w-0 items-center gap-3 border-b border-ink-50 px-4 py-3.5 transition last:border-0 hover:bg-ink-50/60 sm:gap-4 sm:px-6">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-100 text-sm font-semibold text-ink-700">{{ mb_strtoupper(mb_substr($r->full_name, 0, 1)) }}</span>
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm font-medium text-ink-900">{{ $r->full_name }}</p>
