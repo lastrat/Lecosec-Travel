@@ -1,12 +1,11 @@
 /**
- * Chatbot FAQ à scénarios prédéfinis (aucune API payante).
+ * Chatbot : assistant IA (gratuit, côté serveur) avec repli sur la FAQ.
  *
- * Les questions/réponses proviennent de lang/{fr,en}/content.php (clé "faq")
- * et sont injectées par resources/views/partials/chatbot.blade.php.
- *
- * Pour brancher plus tard une API d'IA : remplacer `resolve()` par un appel
- * à une route Laravel (ex. POST /chatbot) qui garde la clé côté serveur,
- * en conservant le repli sur la FAQ et sur WhatsApp.
+ * - Les suggestions cliquées répondent directement avec la FAQ (instantané, sans IA).
+ * - Les questions tapées sont envoyées à POST /assistant (App\Support\ChatAssistant),
+ *   qui garde la clé d'API côté serveur et fournit le contexte de l'agence.
+ * - Si l'IA n'est pas configurée ou ne répond pas, on cherche la meilleure FAQ
+ *   (questions gérées dans l'administration), puis on propose WhatsApp.
  */
 const normalize = (text) =>
     (text || '')
@@ -74,27 +73,56 @@ export default function chatbot(config) {
             this.send(text);
         },
 
-        send(text, forced = null) {
+        async send(text, forced = null) {
+            const history = this.messages.slice(1).slice(-6).map((m) => ({ role: m.from, text: m.text }));
             this.messages.push({ from: 'user', text });
             this.typing = true;
             this.scroll();
 
-            setTimeout(() => {
-                const faq = forced || this.resolve(text);
-                this.typing = false;
+            let reply = null;
+            if (!forced && config.ai) {
+                reply = await this.askAi(text, history);
+            } else {
+                await new Promise((resolve) => setTimeout(resolve, 450));
+            }
 
-                if (faq) {
-                    this.messages.push({
-                        from: 'bot',
-                        text: faq.answer,
-                        action: faq.action && config.actions[faq.action] ? faq.action : null,
-                        whatsapp: true,
-                    });
-                } else {
-                    this.messages.push({ from: 'bot', text: config.unknown, whatsapp: true });
-                }
-                this.scroll();
-            }, 450);
+            if (!reply) {
+                const faq = forced || this.resolve(text);
+                reply = faq
+                    ? { text: faq.answer, action: faq.action }
+                    : { text: config.unknown, action: null };
+            }
+
+            this.typing = false;
+            this.messages.push({
+                from: 'bot',
+                text: reply.text,
+                action: reply.action && config.actions[reply.action] ? reply.action : null,
+                whatsapp: true,
+            });
+            this.scroll();
+        },
+
+        /** Réponse de l'assistant IA, ou null (le chatbot se replie alors sur la FAQ). */
+        async askAi(message, history) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 25000);
+            try {
+                const response = await fetch(config.ai.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.ai.token, 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ message, history }),
+                    signal: controller.signal,
+                    credentials: 'same-origin',
+                });
+                if (!response.ok) return null;
+                const data = await response.json();
+                return data && data.text ? { text: data.text, action: data.action || null } : null;
+            } catch (e) {
+                return null;
+            } finally {
+                clearTimeout(timer);
+            }
         },
 
         /** Trouve la FAQ la plus pertinente, ou null si aucune n'est fiable. */

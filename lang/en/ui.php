@@ -183,6 +183,8 @@ return [
         'close' => 'Close the assistant',
         'title' => 'LECOSEC assistant',
         'subtitle' => 'Answers to frequent questions',
+        'subtitle_ai' => 'AI assistant · instant answers',
+        'disclaimer_ai' => 'AI-generated answers for general guidance only. For your case, an advisor answers on WhatsApp.',
         'placeholder' => 'Ask your question…',
         'send' => 'Send',
         'suggestions' => 'Frequent questions',

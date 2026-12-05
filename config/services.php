@@ -31,4 +31,17 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | Assistant IA du chatbot (API compatible OpenAI). Fournisseurs gratuits :
+    | gemini (Google AI Studio), groq, openrouter, mistral. Sans clé : FAQ seule.
+    */
+    'ai' => [
+        'provider' => env('AI_PROVIDER', 'gemini'),
+        'key' => env('AI_API_KEY'),
+        'model' => env('AI_MODEL'),
+        'base_url' => env('AI_BASE_URL'),
+        'daily_limit' => (int) env('AI_DAILY_LIMIT', 900),
+        'timeout' => (int) env('AI_TIMEOUT', 20),
+    ],
+
 ];

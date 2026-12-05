@@ -50,6 +50,13 @@ class Offer extends Model
         'sort' => 'integer',
     ];
 
+    /** Le chatbot IA relit le contenu à jour après chaque modification. */
+    protected static function booted(): void
+    {
+        static::saved(fn () => \App\Support\ChatAssistant::forgetContext());
+        static::deleted(fn () => \App\Support\ChatAssistant::forgetContext());
+    }
+
     /** Offres visibles : publiées et non expirées. */
     public function scopeVisible(Builder $query): Builder
     {

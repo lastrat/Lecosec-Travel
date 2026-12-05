@@ -183,6 +183,8 @@ return [
         'close' => 'Fermer l’assistant',
         'title' => 'Assistant LECOSEC',
         'subtitle' => 'Réponses aux questions fréquentes',
+        'subtitle_ai' => 'Assistant IA · réponses immédiates',
+        'disclaimer_ai' => 'Réponses générées par une IA à titre indicatif. Pour votre dossier, un conseiller vous répond sur WhatsApp.',
         'placeholder' => 'Posez votre question…',
         'send' => 'Envoyer',
         'suggestions' => 'Questions fréquentes',

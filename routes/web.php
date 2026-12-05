@@ -86,6 +86,7 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/langue/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 
 Route::post('/demandes', [ServiceRequestController::class, 'store'])->name('demandes.store');
+Route::post('/assistant', [\App\Http\Controllers\ChatbotController::class, 'reply'])->middleware('throttle:12,1')->name('chatbot.reply');
 
 /*
 |--------------------------------------------------------------------------

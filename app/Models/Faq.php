@@ -32,6 +32,13 @@ class Faq extends Model
         'sort' => 'integer',
     ];
 
+    /** Le chatbot IA relit le contenu à jour après chaque modification. */
+    protected static function booted(): void
+    {
+        static::saved(fn () => \App\Support\ChatAssistant::forgetContext());
+        static::deleted(fn () => \App\Support\ChatAssistant::forgetContext());
+    }
+
     public function scopeVisible(Builder $query): Builder
     {
         return $query->where('published', true)->orderBy('sort')->orderBy('id');

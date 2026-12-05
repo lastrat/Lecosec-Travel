@@ -108,6 +108,16 @@ modification directe en base, lancer `php artisan cache:clear`.
 
 ## Chatbot
 
-Répond à partir des questions fréquentes publiées (table `faqs`, gérée dans l'administration), sans API payante. Logique dans
-`resources/js/chatbot.js` ; la fonction `resolve()` est le point d'extension pour une
-future API d'IA (à appeler via une route Laravel pour ne pas exposer de clé).
+Assistant IA gratuit, avec repli automatique sur la FAQ.
+
+- **Activer l'IA** : créer une clé gratuite sur [Google AI Studio](https://aistudio.google.com/apikey)
+  puis renseigner dans `.env` : `AI_PROVIDER=gemini` et `AI_API_KEY=...`, puis `php artisan config:clear`.
+  Autres fournisseurs gratuits possibles : `groq` (console.groq.com), `openrouter`, `mistral`
+  (`AI_MODEL` pour changer de modèle, `AI_BASE_URL` pour toute API compatible OpenAI).
+- **Contexte** : `App\Support\ChatAssistant` donne au modèle les coordonnées, horaires, services,
+  offres publiées et questions fréquentes (mis à jour dès qu'une offre ou une FAQ est modifiée),
+  avec des consignes : réponses courtes et simples, aucun prix inventé, aucun visa garanti.
+- **Repli** : sans clé, en cas d'erreur, de quota dépassé ou au-delà de `AI_DAILY_LIMIT`
+  réponses par jour (900 par défaut), le chatbot répond avec la FAQ (`resources/js/chatbot.js`)
+  puis propose WhatsApp. Les suggestions cliquées utilisent toujours la FAQ (instantané).
+- Route `POST /assistant` (CSRF, 12 messages par minute et par visiteur). La clé reste côté serveur.

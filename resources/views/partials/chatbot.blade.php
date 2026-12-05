@@ -18,6 +18,8 @@
         'whatsappBase' => $waNumber ? 'https://wa.me/' . $waNumber : route('contact'),
         'whatsappDefault' => __('ui.whatsapp.default'),
         'whatsappIntro' => __('ui.whatsapp.about', ['subject' => '']),
+        // Assistant IA (clé AI_API_KEY dans .env) ; null = FAQ seule.
+        'ai' => \App\Support\ChatAssistant::enabled() ? ['url' => route('chatbot.reply'), 'token' => csrf_token()] : null,
     ];
 @endphp
 
@@ -33,7 +35,7 @@
                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"><x-icon name="message-circle" :size="18" /></span>
                 <div>
                     <h2 id="chatbot-title" class="font-sans text-sm font-semibold text-white">{{ __('ui.chatbot.title') }}</h2>
-                    <p class="text-xs text-ink-300">{{ __('ui.chatbot.subtitle') }}</p>
+                    <p class="text-xs text-ink-300">{{ \App\Support\ChatAssistant::enabled() ? __('ui.chatbot.subtitle_ai') : __('ui.chatbot.subtitle') }}</p>
                 </div>
             </div>
             <div class="flex items-center gap-1">
@@ -91,7 +93,7 @@
                     <x-icon name="send" :size="16" />
                 </button>
             </form>
-            <p class="mt-2 text-center text-[11px] text-ink-400">{{ __('ui.chatbot.disclaimer') }}</p>
+            <p class="mt-2 text-center text-[11px] text-ink-400">{{ \App\Support\ChatAssistant::enabled() ? __('ui.chatbot.disclaimer_ai') : __('ui.chatbot.disclaimer') }}</p>
         </div>
     </section>
 
