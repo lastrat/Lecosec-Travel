@@ -13,7 +13,7 @@ class AdminAuthController extends Controller
     public function login(Request $request)
     {
         if (Auth::guard('admin')->check()) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route(Auth::guard('admin')->user()->homeRoute());
         }
 
         return view('admin.login');
@@ -26,13 +26,14 @@ class AdminAuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        if (Auth::guard('admin')->attempt($credentials, $request->filled('remember'))) {
+        // Les comptes désactivés ne peuvent pas se connecter.
+        if (Auth::guard('admin')->attempt($credentials + ['active' => true], $request->filled('remember'))) {
             $request->session()->regenerate();
 
             $admin = Auth::guard('admin')->user();
             $admin->update(['last_login_at' => now()]);
 
-            return redirect()->intended(route('admin.dashboard'))
+            return redirect()->intended(route($admin->homeRoute()))
                 ->with('success', 'Connexion réussie.');
         }
 

@@ -1,22 +1,31 @@
 @php
     $admin = Auth::guard('admin')->user();
-    $newCount = \App\Models\ServiceRequest::where('status', 'new')->count();
+    $newCount = $admin->allows('requests.view') ? \App\Models\ServiceRequest::where('status', 'new')->count() : 0;
+    // « perm » : permission requise (voir App\Models\Admin) ; « users » = administrateurs uniquement.
     $menu = [
         ['Pilotage', [
-            ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'bar-chart', 'label' => 'Tableau de bord'],
-            ['route' => 'admin.demandes', 'match' => 'admin.demande*', 'icon' => 'inbox', 'label' => 'Demandes', 'badge' => $newCount],
-            ['route' => 'admin.contacts', 'match' => 'admin.contacts*', 'icon' => 'users', 'label' => 'Contacts & export'],
+            ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'bar-chart', 'label' => 'Tableau de bord', 'perm' => 'dashboard'],
+            ['route' => 'admin.demandes', 'match' => 'admin.demande*', 'icon' => 'inbox', 'label' => 'Demandes', 'badge' => $newCount, 'perm' => 'requests.view'],
+            ['route' => 'admin.contacts', 'match' => 'admin.contacts*', 'icon' => 'users', 'label' => 'Contacts & export', 'perm' => 'contacts.view'],
         ]],
         ['Site public', [
-            ['route' => 'admin.offers', 'match' => 'admin.offers*', 'icon' => 'sun', 'label' => 'Offres de voyage'],
-            ['route' => 'admin.posts', 'match' => 'admin.posts*', 'icon' => 'book-open', 'label' => 'Conseils & actualités'],
-            ['route' => 'admin.faqs', 'match' => 'admin.faqs*', 'icon' => 'message-circle', 'label' => 'Questions fréquentes'],
-            ['route' => 'admin.branding', 'match' => 'admin.branding*', 'icon' => 'palette', 'label' => 'Identité & couleurs'],
-            ['route' => 'admin.content', 'match' => 'admin.content*', 'icon' => 'file-text', 'label' => 'Textes du site'],
-            ['route' => 'admin.media', 'match' => 'admin.media*', 'icon' => 'image', 'label' => 'Images'],
-            ['route' => 'admin.settings', 'match' => 'admin.settings*', 'icon' => 'settings', 'label' => 'Coordonnées & compte'],
+            ['route' => 'admin.offers', 'match' => 'admin.offers*', 'icon' => 'sun', 'label' => 'Offres de voyage', 'perm' => 'offers'],
+            ['route' => 'admin.posts', 'match' => 'admin.posts*', 'icon' => 'book-open', 'label' => 'Conseils & actualités', 'perm' => 'posts'],
+            ['route' => 'admin.faqs', 'match' => 'admin.faqs*', 'icon' => 'message-circle', 'label' => 'Questions fréquentes', 'perm' => 'faqs'],
+            ['route' => 'admin.branding', 'match' => 'admin.branding*', 'icon' => 'palette', 'label' => 'Identité & couleurs', 'perm' => 'branding'],
+            ['route' => 'admin.content', 'match' => 'admin.content*', 'icon' => 'file-text', 'label' => 'Textes du site', 'perm' => 'content'],
+            ['route' => 'admin.media', 'match' => 'admin.media*', 'icon' => 'image', 'label' => 'Images', 'perm' => 'media'],
+            ['route' => 'admin.settings', 'match' => 'admin.settings*', 'icon' => 'settings', 'label' => 'Coordonnées', 'perm' => 'settings'],
+        ]],
+        ['Équipe', [
+            ['route' => 'admin.users', 'match' => 'admin.users*', 'icon' => 'shield-check', 'label' => 'Utilisateurs', 'perm' => 'users'],
+            ['route' => 'admin.account', 'match' => 'admin.account*', 'icon' => 'user', 'label' => 'Mon compte', 'perm' => null],
         ]],
     ];
+    $menu = array_values(array_filter(array_map(fn ($section) => [$section[0], array_values(array_filter(
+        $section[1],
+        fn ($item) => $item['perm'] === null || ($item['perm'] === 'users' ? $admin->isAdmin() : $admin->allows($item['perm']))
+    ))], $menu), fn ($section) => $section[1] !== []));
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -39,7 +48,7 @@
     <aside class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-ink-950 text-ink-200 transition-transform duration-300 ease-expo-out lg:translate-x-0"
            :class="nav && '!translate-x-0'">
         <div class="flex h-16 items-center justify-between px-5">
-            <a href="{{ route('admin.dashboard') }}"><x-logo light /></a>
+            <a href="{{ route($admin->homeRoute()) }}"><x-logo light /></a>
             <button class="rounded-lg p-1.5 text-ink-300 hover:bg-white/10 lg:hidden" @click="nav = false" aria-label="Fermer le menu"><x-icon name="x" /></button>
         </div>
 
@@ -77,7 +86,7 @@
                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white">{{ mb_strtoupper(mb_substr($admin->name ?? 'A', 0, 1)) }}</span>
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-medium text-white">{{ $admin->name }}</p>
-                    <p class="truncate text-xs text-ink-400">{{ $admin->email }}</p>
+                    <p class="truncate text-xs text-ink-400">{{ $admin->roleLabel() }} · {{ $admin->email }}</p>
                 </div>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf

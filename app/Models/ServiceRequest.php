@@ -19,6 +19,20 @@ class ServiceRequest extends Model
         'service_specific',
         'status',
         'marketing_consent',
+        'quality',
+        'source',
+        'referrer',
+        'landing_page',
+        'source_page',
+        'campaign',
+    ];
+
+    /** Qualité de la demande, évaluée par l'équipe (libellé, aide, classes de la pastille). */
+    public const QUALITIES = [
+        'hot' => ['Chaude', 'Projet sérieux et proche, prête à avancer.', 'bg-red-50 text-red-700'],
+        'warm' => ['Tiède', 'Intéressée, à relancer.', 'bg-amber-50 text-amber-800'],
+        'cold' => ['Froide', 'Simple renseignement ou projet lointain.', 'bg-sky-50 text-sky-700'],
+        'invalid' => ['Non pertinente', 'Faux numéro, hors sujet, doublon ou spam.', 'bg-ink-100 text-ink-600'],
     ];
 
     protected $casts = [
@@ -50,6 +64,11 @@ class ServiceRequest extends Model
         return Attribute::make(
             get: fn () => __('ui.request_types.' . $this->service_type, [], 'fr'),
         );
+    }
+
+    public function qualityLabel(): string
+    {
+        return self::QUALITIES[$this->quality][0] ?? 'Non évaluée';
     }
 
     public function scopeNewRequests($query)

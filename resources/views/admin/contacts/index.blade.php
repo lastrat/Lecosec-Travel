@@ -17,6 +17,7 @@
                 <h2 class="mt-2 text-2xl text-white md:text-3xl">{{ $totals['all'] }} contact(s), dont {{ $totals['optin'] }} ouverts au marketing</h2>
                 <p class="mt-2 max-w-2xl text-sm text-ink-300">Une ligne par personne, même si elle nous a écrit plusieurs fois. Le fichier Excel contient nom, e-mail, téléphone au format international, lien WhatsApp direct, services demandés et dates.</p>
             </div>
+            @if (Auth::guard('admin')->user()->allows('contacts.export'))
             <div class="flex flex-col gap-2 sm:flex-row md:flex-col">
                 <a href="{{ route('admin.contacts.export', array_merge($filters, ['optin' => 1])) }}" class="adm-btn bg-accent px-5 py-3 text-white hover:bg-accentHover">
                     <x-icon name="megaphone" size="16" /> Export marketing (.xlsx)
@@ -25,6 +26,7 @@
                     <x-icon name="download" size="16" /> {{ $hasFilters ? 'Exporter cette sélection' : 'Exporter tous les contacts' }}
                 </a>
             </div>
+            @endif
         </div>
         <div class="flex items-start gap-2 border-t border-white/10 bg-white/5 px-6 py-3 text-xs text-ink-300 md:px-8">
             <x-icon name="shield-check" size="16" class="mt-px shrink-0 text-accent" />
@@ -114,12 +116,14 @@
                                 @endif
                             </td>
                             <td class="adm-td text-right">
+                                @if (Auth::guard('admin')->user()->allows('contacts.delete'))
                                 <form method="POST" action="{{ route('admin.contacts.destroy') }}" onsubmit="return confirm('Supprimer ce contact et ses {{ $c->total }} demande(s) ? Action définitive (droit à l’effacement).')">
                                     @csrf
                                     @method('DELETE')
                                     <input type="hidden" name="email" value="{{ $c->email }}">
                                     <button class="rounded-lg p-2 text-ink-300 transition hover:bg-red-50 hover:text-red-600" title="Supprimer ce contact"><x-icon name="trash" size="16" /></button>
                                 </form>
+                                @endif
                             </td>
                         </tr>
                     @empty

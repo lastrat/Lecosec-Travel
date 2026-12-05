@@ -20,6 +20,15 @@ class AdminAuth
                 ->with('error', 'Veuillez vous connecter pour accéder à l’administration.');
         }
 
+        // Compte désactivé par un administrateur : déconnexion immédiate.
+        if (!Auth::guard('admin')->user()->active) {
+            Auth::guard('admin')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('admin.login')->withErrors(['email' => 'Ce compte a été désactivé. Contactez un administrateur.']);
+        }
+
         return $next($request);
     }
 }

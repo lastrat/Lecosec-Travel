@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\VisitorLog;
+use App\Support\Attribution;
 use Closure;
 use Exception;
 use Illuminate\Http\Request;
@@ -13,11 +14,17 @@ class TrackVisitor
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $ignored = ['admin', 'admin/*', 'langue/*', 'sitemap.xml', 'robots.txt', 'storage/*', 'build/*'];
+
+        // Provenance de la visite (Google, Facebook, WhatsApp…), mémorisée pour les demandes.
+        if ($request->isMethod('GET') && !$request->is(...$ignored) && !VisitorLog::isBot($request->userAgent())) {
+            Attribution::capture($request);
+        }
+
         $response = $next($request);
 
         // Uniquement les pages publiques affichées (GET 200), hors admin, fichiers techniques,
         // robots d'indexation et administrateur connecté (ses aperçus ne comptent pas comme des vues).
-        $ignored = ['admin', 'admin/*', 'langue/*', 'sitemap.xml', 'robots.txt', 'storage/*', 'build/*'];
         if (
             $request->isMethod('GET')
             && $response->getStatusCode() === 200

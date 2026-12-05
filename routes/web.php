@@ -100,59 +100,95 @@ Route::get('/admin/register', [AdminAuthController::class, 'register'])->name('a
 Route::post('/admin/register', [AdminAuthController::class, 'registerPost'])->middleware('throttle:5,1')->name('admin.register.post');
 
 Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+    // Chaque rubrique exige une permission (les administrateurs les ont toutes, voir App\Models\Admin).
+    Route::get('/', [Admin\DashboardController::class, 'index'])->middleware('can.admin:dashboard')->name('dashboard');
 
-    Route::get('/demandes', [Admin\RequestController::class, 'index'])->name('demandes');
-    Route::get('/demandes/export', [Admin\RequestController::class, 'export'])->name('demandes.export');
-    Route::get('/demandes/{id}', [Admin\RequestController::class, 'show'])->whereNumber('id')->name('demande.detail');
-    Route::post('/demandes/{id}/status', [Admin\RequestController::class, 'updateStatus'])->whereNumber('id')->name('demande.status');
-    Route::delete('/demandes/{id}', [Admin\RequestController::class, 'destroy'])->whereNumber('id')->name('demande.destroy');
+    // Mon compte : accessible à tous les comptes connectés.
+    Route::get('/mon-compte', [Admin\AccountController::class, 'index'])->name('account');
+    Route::post('/mon-compte', [Admin\AccountController::class, 'update'])->name('account.update');
+    Route::post('/mon-compte/mot-de-passe', [Admin\AccountController::class, 'password'])->name('account.password');
 
-    Route::get('/contacts', [Admin\ContactController::class, 'index'])->name('contacts');
-    Route::get('/contacts/export', [Admin\ContactController::class, 'export'])->name('contacts.export');
-    Route::delete('/contacts', [Admin\ContactController::class, 'destroy'])->name('contacts.destroy');
+    Route::middleware('can.admin:requests.view')->group(function () {
+        Route::get('/demandes', [Admin\RequestController::class, 'index'])->name('demandes');
+        Route::get('/demandes/statistiques', [Admin\RequestController::class, 'stats'])->name('demandes.stats');
+        Route::get('/demandes/{id}', [Admin\RequestController::class, 'show'])->whereNumber('id')->name('demande.detail');
+    });
+    Route::get('/demandes/export', [Admin\RequestController::class, 'export'])->middleware('can.admin:requests.export')->name('demandes.export');
+    Route::middleware('can.admin:requests.manage')->group(function () {
+        Route::post('/demandes/{id}/status', [Admin\RequestController::class, 'updateStatus'])->whereNumber('id')->name('demande.status');
+        Route::post('/demandes/{id}/qualite', [Admin\RequestController::class, 'updateQuality'])->whereNumber('id')->name('demande.quality');
+    });
+    Route::delete('/demandes/{id}', [Admin\RequestController::class, 'destroy'])->whereNumber('id')->middleware('can.admin:requests.delete')->name('demande.destroy');
 
-    Route::get('/contenu', [Admin\ContentController::class, 'index'])->name('content');
-    Route::get('/contenu/{slug}', [Admin\ContentController::class, 'edit'])->name('content.edit');
-    Route::post('/contenu/{slug}', [Admin\ContentController::class, 'update'])->name('content.update');
-    Route::post('/contenu/{slug}/reset', [Admin\ContentController::class, 'reset'])->name('content.reset');
+    Route::get('/contacts', [Admin\ContactController::class, 'index'])->middleware('can.admin:contacts.view')->name('contacts');
+    Route::get('/contacts/export', [Admin\ContactController::class, 'export'])->middleware('can.admin:contacts.export')->name('contacts.export');
+    Route::delete('/contacts', [Admin\ContactController::class, 'destroy'])->middleware('can.admin:contacts.delete')->name('contacts.destroy');
 
-    Route::get('/offres', [Admin\OfferController::class, 'index'])->name('offers');
-    Route::get('/offres/nouvelle', [Admin\OfferController::class, 'create'])->name('offers.create');
-    Route::post('/offres', [Admin\OfferController::class, 'store'])->name('offers.store');
-    Route::get('/offres/{offer}', [Admin\OfferController::class, 'edit'])->whereNumber('offer')->name('offers.edit');
-    Route::put('/offres/{offer}', [Admin\OfferController::class, 'update'])->whereNumber('offer')->name('offers.update');
-    Route::post('/offres/{offer}/toggle', [Admin\OfferController::class, 'toggle'])->whereNumber('offer')->name('offers.toggle');
-    Route::post('/offres/{offer}/dupliquer', [Admin\OfferController::class, 'duplicate'])->whereNumber('offer')->name('offers.duplicate');
-    Route::delete('/offres/{offer}', [Admin\OfferController::class, 'destroy'])->whereNumber('offer')->name('offers.destroy');
+    Route::middleware('can.admin:content')->group(function () {
+        Route::get('/contenu', [Admin\ContentController::class, 'index'])->name('content');
+        Route::get('/contenu/{slug}', [Admin\ContentController::class, 'edit'])->name('content.edit');
+        Route::post('/contenu/{slug}', [Admin\ContentController::class, 'update'])->name('content.update');
+        Route::post('/contenu/{slug}/reset', [Admin\ContentController::class, 'reset'])->name('content.reset');
+    });
 
-    Route::get('/articles', [Admin\PostController::class, 'index'])->name('posts');
-    Route::get('/articles/nouveau', [Admin\PostController::class, 'create'])->name('posts.create');
-    Route::post('/articles', [Admin\PostController::class, 'store'])->name('posts.store');
-    Route::get('/articles/{post}', [Admin\PostController::class, 'edit'])->whereNumber('post')->name('posts.edit');
-    Route::put('/articles/{post}', [Admin\PostController::class, 'update'])->whereNumber('post')->name('posts.update');
-    Route::post('/articles/{post}/toggle', [Admin\PostController::class, 'toggle'])->whereNumber('post')->name('posts.toggle');
-    Route::post('/articles/{post}/dupliquer', [Admin\PostController::class, 'duplicate'])->whereNumber('post')->name('posts.duplicate');
-    Route::delete('/articles/{post}', [Admin\PostController::class, 'destroy'])->whereNumber('post')->name('posts.destroy');
+    Route::middleware('can.admin:offers')->group(function () {
+        Route::get('/offres', [Admin\OfferController::class, 'index'])->name('offers');
+        Route::get('/offres/nouvelle', [Admin\OfferController::class, 'create'])->name('offers.create');
+        Route::post('/offres', [Admin\OfferController::class, 'store'])->name('offers.store');
+        Route::get('/offres/{offer}', [Admin\OfferController::class, 'edit'])->whereNumber('offer')->name('offers.edit');
+        Route::put('/offres/{offer}', [Admin\OfferController::class, 'update'])->whereNumber('offer')->name('offers.update');
+        Route::post('/offres/{offer}/toggle', [Admin\OfferController::class, 'toggle'])->whereNumber('offer')->name('offers.toggle');
+        Route::post('/offres/{offer}/dupliquer', [Admin\OfferController::class, 'duplicate'])->whereNumber('offer')->name('offers.duplicate');
+        Route::delete('/offres/{offer}', [Admin\OfferController::class, 'destroy'])->whereNumber('offer')->name('offers.destroy');
+    });
 
-    Route::get('/faq', [Admin\FaqController::class, 'index'])->name('faqs');
-    Route::get('/faq/nouvelle', [Admin\FaqController::class, 'create'])->name('faqs.create');
-    Route::post('/faq', [Admin\FaqController::class, 'store'])->name('faqs.store');
-    Route::get('/faq/{faq}', [Admin\FaqController::class, 'edit'])->whereNumber('faq')->name('faqs.edit');
-    Route::put('/faq/{faq}', [Admin\FaqController::class, 'update'])->whereNumber('faq')->name('faqs.update');
-    Route::post('/faq/{faq}/toggle', [Admin\FaqController::class, 'toggle'])->whereNumber('faq')->name('faqs.toggle');
-    Route::post('/faq/{faq}/deplacer/{direction}', [Admin\FaqController::class, 'move'])->whereNumber('faq')->whereIn('direction', ['haut', 'bas'])->name('faqs.move');
-    Route::delete('/faq/{faq}', [Admin\FaqController::class, 'destroy'])->whereNumber('faq')->name('faqs.destroy');
+    Route::middleware('can.admin:posts')->group(function () {
+        Route::get('/articles', [Admin\PostController::class, 'index'])->name('posts');
+        Route::get('/articles/nouveau', [Admin\PostController::class, 'create'])->name('posts.create');
+        Route::post('/articles', [Admin\PostController::class, 'store'])->name('posts.store');
+        Route::get('/articles/{post}', [Admin\PostController::class, 'edit'])->whereNumber('post')->name('posts.edit');
+        Route::put('/articles/{post}', [Admin\PostController::class, 'update'])->whereNumber('post')->name('posts.update');
+        Route::post('/articles/{post}/toggle', [Admin\PostController::class, 'toggle'])->whereNumber('post')->name('posts.toggle');
+        Route::post('/articles/{post}/dupliquer', [Admin\PostController::class, 'duplicate'])->whereNumber('post')->name('posts.duplicate');
+        Route::delete('/articles/{post}', [Admin\PostController::class, 'destroy'])->whereNumber('post')->name('posts.destroy');
+    });
 
-    Route::get('/images', [Admin\MediaController::class, 'index'])->name('media');
-    Route::post('/images', [Admin\MediaController::class, 'update'])->name('media.update');
-    Route::post('/images/reset', [Admin\MediaController::class, 'reset'])->name('media.reset');
+    Route::middleware('can.admin:faqs')->group(function () {
+        Route::get('/faq', [Admin\FaqController::class, 'index'])->name('faqs');
+        Route::get('/faq/nouvelle', [Admin\FaqController::class, 'create'])->name('faqs.create');
+        Route::post('/faq', [Admin\FaqController::class, 'store'])->name('faqs.store');
+        Route::get('/faq/{faq}', [Admin\FaqController::class, 'edit'])->whereNumber('faq')->name('faqs.edit');
+        Route::put('/faq/{faq}', [Admin\FaqController::class, 'update'])->whereNumber('faq')->name('faqs.update');
+        Route::post('/faq/{faq}/toggle', [Admin\FaqController::class, 'toggle'])->whereNumber('faq')->name('faqs.toggle');
+        Route::post('/faq/{faq}/deplacer/{direction}', [Admin\FaqController::class, 'move'])->whereNumber('faq')->whereIn('direction', ['haut', 'bas'])->name('faqs.move');
+        Route::delete('/faq/{faq}', [Admin\FaqController::class, 'destroy'])->whereNumber('faq')->name('faqs.destroy');
+    });
 
-    Route::get('/identite', [Admin\BrandingController::class, 'index'])->name('branding');
-    Route::post('/identite', [Admin\BrandingController::class, 'update'])->name('branding.update');
-    Route::post('/identite/reset', [Admin\BrandingController::class, 'reset'])->name('branding.reset');
+    Route::middleware('can.admin:media')->group(function () {
+        Route::get('/images', [Admin\MediaController::class, 'index'])->name('media');
+        Route::post('/images', [Admin\MediaController::class, 'update'])->name('media.update');
+        Route::post('/images/reset', [Admin\MediaController::class, 'reset'])->name('media.reset');
+    });
 
-    Route::get('/parametres', [Admin\SettingsController::class, 'index'])->name('settings');
-    Route::post('/parametres', [Admin\SettingsController::class, 'update'])->name('settings.update');
-    Route::post('/parametres/mot-de-passe', [Admin\SettingsController::class, 'password'])->name('settings.password');
+    Route::middleware('can.admin:branding')->group(function () {
+        Route::get('/identite', [Admin\BrandingController::class, 'index'])->name('branding');
+        Route::post('/identite', [Admin\BrandingController::class, 'update'])->name('branding.update');
+        Route::post('/identite/reset', [Admin\BrandingController::class, 'reset'])->name('branding.reset');
+    });
+
+    Route::middleware('can.admin:settings')->group(function () {
+        Route::get('/parametres', [Admin\SettingsController::class, 'index'])->name('settings');
+        Route::post('/parametres', [Admin\SettingsController::class, 'update'])->name('settings.update');
+    });
+
+    // Utilisateurs (managers) : réservé aux administrateurs.
+    Route::middleware('can.admin:users')->group(function () {
+        Route::get('/utilisateurs', [Admin\UserController::class, 'index'])->name('users');
+        Route::get('/utilisateurs/nouveau', [Admin\UserController::class, 'create'])->name('users.create');
+        Route::post('/utilisateurs', [Admin\UserController::class, 'store'])->name('users.store');
+        Route::get('/utilisateurs/{user}', [Admin\UserController::class, 'edit'])->whereNumber('user')->name('users.edit');
+        Route::put('/utilisateurs/{user}', [Admin\UserController::class, 'update'])->whereNumber('user')->name('users.update');
+        Route::post('/utilisateurs/{user}/toggle', [Admin\UserController::class, 'toggle'])->whereNumber('user')->name('users.toggle');
+        Route::delete('/utilisateurs/{user}', [Admin\UserController::class, 'destroy'])->whereNumber('user')->name('users.destroy');
+    });
 });

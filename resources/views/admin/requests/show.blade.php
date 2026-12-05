@@ -26,6 +26,8 @@
         $wa = Site::normalizePhone($demande->phone, false);
         $firstName = \Illuminate\Support\Str::of($demande->full_name)->before(' ');
         $waMessage = "Bonjour {$firstName}, ici " . config('travel.name') . ". Nous avons bien reçu votre demande « " . $demande->service_label . " ». ";
+        $me = Auth::guard('admin')->user();
+        $canManage = $me->allows('requests.manage');
     @endphp
 
     <div class="grid gap-6 xl:grid-cols-3">
@@ -38,6 +40,9 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-2xl">{{ $demande->full_name }}</h2>
                             @include('admin.partials.status', ['status' => $demande->status])
+                            @if ($demande->quality)
+                                <span class="adm-pill {{ \App\Models\ServiceRequest::QUALITIES[$demande->quality][2] ?? '' }}">{{ $demande->qualityLabel() }}</span>
+                            @endif
                         </div>
                         <p class="mt-1 text-sm text-ink-500">{{ $demande->service_label }} · reçue le {{ $demande->created_at->locale('fr')->isoFormat('D MMMM YYYY [à] HH:mm') }}</p>
                     </div>
@@ -108,18 +113,65 @@
             {{-- Statut --}}
             <div class="adm-card p-6">
                 <h3 class="font-sans text-base font-semibold">Avancement</h3>
-                <form method="POST" action="{{ route('admin.demande.status', $demande->id) }}" class="mt-4 space-y-2">
-                    @csrf
-                    @foreach ($statuses as $key => $label)
-                        <button name="status" value="{{ $key }}"
-                                class="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition {{ $demande->status === $key ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-100 text-ink-700 hover:border-ink-300' }}">
-                            <span class="flex h-5 w-5 items-center justify-center rounded-full border {{ $demande->status === $key ? 'border-white bg-white text-ink-900' : 'border-ink-300' }}">
-                                @if ($demande->status === $key)<x-icon name="check" size="12" stroke="3" />@endif
-                            </span>
-                            {{ $label }}
-                        </button>
-                    @endforeach
-                </form>
+                @if ($canManage)
+                    <form method="POST" action="{{ route('admin.demande.status', $demande->id) }}" class="mt-4 space-y-2">
+                        @csrf
+                        @foreach ($statuses as $key => $label)
+                            <button name="status" value="{{ $key }}"
+                                    class="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition {{ $demande->status === $key ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-100 text-ink-700 hover:border-ink-300' }}">
+                                <span class="flex h-5 w-5 items-center justify-center rounded-full border {{ $demande->status === $key ? 'border-white bg-white text-ink-900' : 'border-ink-300' }}">
+                                    @if ($demande->status === $key)<x-icon name="check" size="12" stroke="3" />@endif
+                                </span>
+                                {{ $label }}
+                            </button>
+                        @endforeach
+                    </form>
+                @else
+                    <p class="mt-3">@include('admin.partials.status', ['status' => $demande->status])</p>
+                @endif
+            </div>
+
+            {{-- Qualité --}}
+            <div class="adm-card p-6">
+                <h3 class="font-sans text-base font-semibold">Qualité de la demande</h3>
+                <p class="mt-0.5 text-xs text-ink-400">Votre évaluation alimente les statistiques par provenance.</p>
+                @if ($canManage)
+                    <form method="POST" action="{{ route('admin.demande.quality', $demande->id) }}" class="mt-4 grid grid-cols-2 gap-2">
+                        @csrf
+                        @foreach (\App\Models\ServiceRequest::QUALITIES as $key => [$label, $hint, $pill])
+                            <button name="quality" value="{{ $demande->quality === $key ? '' : $key }}" title="{{ $hint }}{{ $demande->quality === $key ? ' (cliquer pour retirer)' : '' }}"
+                                    class="rounded-xl border px-3 py-2.5 text-left text-sm transition {{ $demande->quality === $key ? 'border-ink-900 ring-1 ring-ink-900' : 'border-ink-100 hover:border-ink-300' }}">
+                                <span class="adm-pill {{ $pill }}">{{ $label }}</span>
+                                <span class="mt-1 block text-[11px] leading-snug text-ink-500">{{ $hint }}</span>
+                            </button>
+                        @endforeach
+                    </form>
+                @else
+                    <p class="mt-3 text-sm text-ink-700">{{ $demande->qualityLabel() }}</p>
+                @endif
+            </div>
+
+            {{-- Provenance --}}
+            <div class="adm-card p-6">
+                <h3 class="font-sans text-base font-semibold">Provenance</h3>
+                <dl class="mt-4 space-y-3 text-sm">
+                    <div>
+                        <dt class="adm-label">Arrivé(e) sur le site par</dt>
+                        <dd class="flex items-center gap-2 text-ink-900"><x-icon :name="\App\Support\Attribution::icon($demande->source)" size="15" class="text-ink-400" /> {{ \App\Support\Attribution::label($demande->source) }}</dd>
+                    </div>
+                    @if ($demande->referrer)
+                        <div><dt class="adm-label">Site référent</dt><dd class="text-ink-900">{{ $demande->referrer }}</dd></div>
+                    @endif
+                    @if ($demande->campaign)
+                        <div><dt class="adm-label">Campagne</dt><dd class="text-ink-900">{{ $demande->campaign }}</dd></div>
+                    @endif
+                    @if ($demande->landing_page)
+                        <div><dt class="adm-label">Première page vue</dt><dd class="text-ink-900">{{ \App\Support\RequestStats::pageLabel($demande->landing_page) }} <span class="text-xs text-ink-400">{{ $demande->landing_page }}</span></dd></div>
+                    @endif
+                    @if ($demande->source_page)
+                        <div><dt class="adm-label">Formulaire envoyé depuis</dt><dd class="text-ink-900">{{ \App\Support\RequestStats::pageLabel($demande->source_page) }} <span class="text-xs text-ink-400">{{ $demande->source_page }}</span></dd></div>
+                    @endif
+                </dl>
             </div>
 
             {{-- Coordonnées --}}
@@ -160,11 +212,13 @@
             </div>
 
             {{-- Suppression --}}
+            @if ($me->allows('requests.delete'))
             <form method="POST" action="{{ route('admin.demande.destroy', $demande->id) }}" onsubmit="return confirm('Supprimer définitivement cette demande ?')">
                 @csrf
                 @method('DELETE')
                 <button class="adm-btn-danger w-full"><x-icon name="trash" size="16" /> Supprimer la demande</button>
             </form>
+            @endif
         </div>
     </div>
 @endsection

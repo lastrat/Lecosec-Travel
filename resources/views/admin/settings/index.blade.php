@@ -1,6 +1,6 @@
 @extends('admin.layout')
 
-@section('title', 'Coordonnées & compte')
+@section('title', 'Coordonnées')
 
 @section('content')
     @php
@@ -51,37 +51,11 @@
         </form>
 
         <div class="space-y-6">
-            <div class="adm-card p-6">
-                <h2 class="font-sans text-base font-semibold">Mon compte</h2>
-                <dl class="mt-4 space-y-3 text-sm">
-                    <div><dt class="adm-label">Nom</dt><dd class="text-ink-900">{{ $admin->name }}</dd></div>
-                    <div><dt class="adm-label">E-mail de connexion</dt><dd class="text-ink-900">{{ $admin->email }}</dd></div>
-                    @if ($admin->last_login_at)
-                        <div><dt class="adm-label">Dernière connexion</dt><dd class="text-ink-900">{{ \Illuminate\Support\Carbon::parse($admin->last_login_at)->locale('fr')->isoFormat('D MMMM YYYY [à] HH:mm') }}</dd></div>
-                    @endif
-                </dl>
+            <div class="adm-card p-6 text-sm text-ink-600">
+                <h2 class="font-sans text-base font-semibold text-ink-900">Où s’affichent ces informations ?</h2>
+                <p class="mt-2">En haut et en bas de chaque page, sur la page Contact, dans les boutons WhatsApp et dans l’assistant du site.</p>
+                <p class="mt-3">Votre nom et votre mot de passe se modifient dans <a href="{{ route('admin.account') }}" class="font-medium text-accent hover:underline">Mon compte</a>.</p>
             </div>
-
-            <form method="POST" action="{{ route('admin.settings.password') }}" class="adm-card p-6">
-                @csrf
-                <h2 class="flex items-center gap-2 font-sans text-base font-semibold"><x-icon name="lock" size="16" class="text-ink-400" /> Changer le mot de passe</h2>
-                <div class="mt-4 space-y-3">
-                    <div>
-                        <label class="adm-label" for="current_password">Mot de passe actuel</label>
-                        <input id="current_password" type="password" name="current_password" autocomplete="current-password" required class="adm-input">
-                    </div>
-                    <div>
-                        <label class="adm-label" for="password">Nouveau mot de passe</label>
-                        <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" required class="adm-input">
-                        <p class="mt-1 text-xs text-ink-400">8 caractères minimum.</p>
-                    </div>
-                    <div>
-                        <label class="adm-label" for="password_confirmation">Confirmer</label>
-                        <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" required class="adm-input">
-                    </div>
-                </div>
-                <button class="adm-btn-ghost mt-5 w-full">Mettre à jour le mot de passe</button>
-            </form>
         </div>
     </div>
 @endsection

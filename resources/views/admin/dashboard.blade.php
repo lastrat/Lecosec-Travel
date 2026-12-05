@@ -3,13 +3,19 @@
 @section('title', 'Tableau de bord')
 
 @section('actions')
-    <a href="{{ route('admin.contacts.export', ['optin' => 1]) }}" class="adm-btn-ghost hidden sm:inline-flex"><x-icon name="download" size="16" /> Export marketing</a>
-    <a href="{{ route('admin.demandes', ['status' => 'new']) }}" class="adm-btn-primary"><x-icon name="inbox" size="16" /> <span class="hidden sm:inline">Nouvelles demandes</span> <span class="rounded-full bg-white/15 px-1.5 text-xs">{{ $stats['new'] }}</span></a>
+    @if (Auth::guard('admin')->user()->allows('contacts.export'))
+        <a href="{{ route('admin.contacts.export', ['optin' => 1]) }}" class="adm-btn-ghost hidden sm:inline-flex"><x-icon name="download" size="16" /> Export marketing</a>
+    @endif
+    @if (Auth::guard('admin')->user()->allows('requests.view'))
+        <a href="{{ route('admin.demandes', ['status' => 'new']) }}" class="adm-btn-primary"><x-icon name="inbox" size="16" /> <span class="hidden sm:inline">Nouvelles demandes</span> <span class="rounded-full bg-white/15 px-1.5 text-xs">{{ $stats['new'] }}</span></a>
+    @endif
 @endsection
 
 @section('content')
     @php
         $admin = Auth::guard('admin')->user();
+        // Les fiches nominatives (dernières demandes, rendez-vous) ne s'affichent qu'avec l'accès aux demandes.
+        $canRequests = $admin->allows('requests.view');
         $kpis = [
             ['label' => 'Nouvelles demandes', 'value' => $stats['new'], 'hint' => 'à traiter', 'icon' => 'inbox', 'url' => route('admin.demandes', ['status' => 'new']), 'accent' => true],
             ['label' => 'Demandes (30 j)', 'value' => $stats['requests_30'], 'hint' => $stats['total'] . ' au total', 'icon' => 'trending-up', 'url' => route('admin.demandes')],
@@ -107,6 +113,7 @@
     </div>
 
     {{-- Prochains rendez-vous --}}
+    @if ($canRequests)
     <div class="adm-card mt-6 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-6 py-4">
             <h3 class="flex items-center gap-2 font-sans text-base font-semibold"><x-icon name="calendar" size="18" class="text-accent" /> Prochains rendez-vous demandés</h3>
@@ -139,11 +146,14 @@
         @endif
     </div>
 
+    @endif
+
     {{-- Audience des articles --}}
     @include('admin.partials.article-stats')
 
     <div class="mt-6 grid gap-6 xl:grid-cols-3">
         {{-- Dernières demandes --}}
+        @if ($canRequests)
         <div class="adm-card overflow-hidden xl:col-span-2">
             <div class="flex items-center justify-between border-b border-ink-100 px-6 py-4">
                 <h3 class="font-sans text-base font-semibold">Dernières demandes</h3>
@@ -165,11 +175,15 @@
                 </div>
             @endforelse
         </div>
+        @endif
 
-        <div class="space-y-6">
+        <div class="space-y-6 {{ $canRequests ? '' : 'xl:col-span-3 grid gap-6 space-y-0 lg:grid-cols-2' }}">
             {{-- Par service --}}
             <div class="adm-card p-6">
-                <h3 class="font-sans text-base font-semibold">Demandes par service</h3>
+                <div class="flex items-center justify-between gap-3">
+                    <h3 class="font-sans text-base font-semibold">Demandes par service</h3>
+                    @if ($canRequests)<a href="{{ route('admin.demandes.stats') }}" class="text-sm font-medium text-ink-500 hover:text-ink-900">Statistiques →</a>@endif
+                </div>
                 <ul class="mt-4 space-y-3">
                     @forelse ($byService as $s)
                         <li>
@@ -211,6 +225,7 @@
             ['admin.media', 'image', 'Changer les images', 'Logo, photo d’accueil, équipe, services.'],
             ['admin.settings', 'settings', 'Coordonnées', 'Numéro WhatsApp, e-mail, adresse, réseaux sociaux.'],
         ] as [$route, $icon, $title, $text])
+            @continue(!$admin->allows(\Illuminate\Support\Str::after($route, 'admin.')))
             <a href="{{ route($route) }}" class="adm-card group flex gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-soft">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><x-icon :name="$icon" /></span>
                 <span>

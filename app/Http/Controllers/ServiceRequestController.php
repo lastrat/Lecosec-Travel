@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ServiceRequestRequest;
 use App\Models\ServiceRequest;
+use App\Support\Attribution;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -42,7 +43,7 @@ class ServiceRequestController extends Controller
             'service_specific' => $request->serviceSpecific(),
             'status' => 'new',
             'marketing_consent' => $request->boolean('marketing'),
-        ]);
+        ] + Attribution::forRequest($request));
 
         $this->notify($serviceRequest);
 
