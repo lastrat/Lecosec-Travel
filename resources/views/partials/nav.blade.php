@@ -33,7 +33,9 @@
 <header x-data="{ open: null, mobile: false }"
         x-init="$watch('mobile', v => document.documentElement.classList.toggle('overflow-hidden', v))"
         @keydown.escape.window="open = null; mobile = false"
-        class="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/85">
+        class="sticky top-0 z-50 border-b border-line">
+    {{-- Fond flouté sur un calque à part : un backdrop-filter sur <header> enfermerait le menu mobile (position fixed) dans l'en-tête. --}}
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/85"></div>
     <div class="container flex h-[76px] items-center justify-between gap-6">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ config('travel.name') }} — {{ __('ui.home') }}">
             <x-logo />
