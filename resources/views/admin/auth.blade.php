@@ -14,11 +14,14 @@
 </head>
 <body class="min-h-screen bg-paper">
 <div class="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
-    <div class="relative hidden overflow-hidden bg-ink-950 lg:block">
+    <div class="relative hidden h-screen overflow-hidden bg-ink-950 lg:sticky lg:top-0 lg:block">
         <img src="{{ Site::image('hero') }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-40">
         <div class="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/60 to-ink-950/20"></div>
-        <div class="relative flex h-full flex-col justify-between p-12">
-            <x-logo light />
+        <div class="relative flex h-full flex-col gap-8 p-12">
+            <div class="self-start"><x-logo light /></div>
+            <div class="flex min-h-0 flex-1 items-center justify-center">
+                <x-admin-globe />
+            </div>
             <div>
                 <p class="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Espace d’administration</p>
                 <p class="mt-3 max-w-md font-display text-4xl leading-tight text-white">Suivez vos demandes, vos contacts et le contenu du site, au même endroit.</p>
