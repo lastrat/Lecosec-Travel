@@ -52,7 +52,7 @@
             <button class="rounded-lg p-1.5 text-ink-300 hover:bg-white/10 lg:hidden" @click="nav = false" aria-label="Fermer le menu"><x-icon name="x" /></button>
         </div>
 
-        <nav class="flex-1 space-y-7 overflow-y-auto px-3 py-5">
+        <nav class="adm-scroll flex-1 space-y-7 overflow-y-auto px-3 py-5">
             @foreach ($menu as [$heading, $items])
                 <div>
                     <p class="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-500">{{ $heading }}</p>

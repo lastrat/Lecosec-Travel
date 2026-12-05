@@ -253,3 +253,18 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* Barre de défilement discrète du menu admin (fond sombre) : fine, arrondie, sans flèches.
+   Chrome/Edge/Safari : ::-webkit-scrollbar. Firefox : propriétés standard (ignorées ailleurs,
+   car Chrome désactive le style ::-webkit-scrollbar dès que scrollbar-color est défini). */
+.adm-scroll { scrollbar-gutter: stable; }
+.adm-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.adm-scroll::-webkit-scrollbar-track { background: transparent; }
+.adm-scroll::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.adm-scroll::-webkit-scrollbar-corner { background: transparent; }
+.adm-scroll::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.12); border-radius: 999px; }
+.adm-scroll:hover::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.28); }
+@supports not selector(::-webkit-scrollbar) {
+    .adm-scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.14) transparent; }
+    .adm-scroll:hover { scrollbar-color: rgb(255 255 255 / 0.3) transparent; }
+}
