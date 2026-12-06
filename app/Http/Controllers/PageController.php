@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Faq;
+use App\Models\Testimonial;
 use App\Models\Offer;
 use App\Models\Post;
 use App\Support\Site;
@@ -21,7 +22,7 @@ class PageController extends Controller
             'featured' => array_key_first(array_filter($services, fn ($s) => !empty($s['featured']))),
             'offers' => $this->offersQuery()->take(6)->get(),
             'why' => Site::content('why', []),
-            'testimonials' => Site::content('testimonials', []),
+            'testimonials' => array_slice(Testimonial::items(true), 0, 3),
             'articles' => Post::visible()->take(3)->get(),
             'faq' => array_slice(Faq::items(true), 0, 6),
         ]);
@@ -32,7 +33,7 @@ class PageController extends Controller
         return view('pages.about', [
             'about' => Site::content('about'),
             'why' => Site::content('why', []),
-            'testimonials' => Site::content('testimonials', []),
+            'testimonials' => Testimonial::items(),
         ]);
     }
 

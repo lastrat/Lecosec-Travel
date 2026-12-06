@@ -16,7 +16,7 @@ class ContentSchema
     public const GROUPS = [
         'accueil' => ['Accueil', 'Titre principal, liste « une seule adresse », chiffres, blocs de la page d\'accueil.', 'home', ['content.home', 'content.tagline', 'content.description', 'content.hours', 'content.payment']],
         'services' => ['Services', 'Les 12 services : textes, avantages, étapes, documents, avertissements.', 'briefcase', ['content.categories', 'content.services_page', 'content.services', 'content.documents_block']],
-        'agence' => ['L’agence & l’équipe', 'Mission, valeurs, histoire, équipe, « pourquoi nous », témoignages.', 'users', ['content.about', 'content.team_page', 'content.why', 'content.testimonials']],
+        'agence' => ['L’agence & l’équipe', 'Mission, valeurs, histoire, équipe, « pourquoi nous ». (Témoignages : rubrique dédiée.)', 'users', ['content.about', 'content.team_page', 'content.why']],
         'offres' => ['Page Offres', 'En-tête et libellés de la page Offres (les offres elles-mêmes se gèrent dans « Offres de voyage »).', 'sun', ['content.offers_page']],
         'rendez-vous' => ['Rendez-vous & test', 'Page « Prendre rendez-vous » et test d’admissibilité Entrée express.', 'calendar', ['content.appointment', 'content.eligibility']],
         'faq' => ['Page FAQ & assistant', 'En-tête de la page FAQ et messages de l’assistant (les questions elles-mêmes se gèrent dans « Questions fréquentes »).', 'message-circle', ['content.faq_page', 'content.chatbot']],

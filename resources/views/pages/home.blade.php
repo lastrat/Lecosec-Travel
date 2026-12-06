@@ -222,10 +222,14 @@
                         <x-icon name="quote" :size="28" class="text-accent" />
                         <blockquote class="mt-4 flex-1 text-[15px] leading-relaxed text-ink-700">{{ $t['text'] }}</blockquote>
                         <figcaption class="mt-6 flex items-center gap-3 border-t border-line pt-5">
-                            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-ink-900 font-display font-bold text-white">{{ mb_substr($t['name'], 0, 1) }}</span>
+                            @if (!empty($t['photo']))
+                                <img src="{{ $t['photo'] }}" alt="" class="h-11 w-11 shrink-0 rounded-full object-cover" loading="lazy" width="44" height="44">
+                            @else
+                                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-900 font-display font-bold text-white">{{ mb_strtoupper(mb_substr($t['name'], 0, 1)) }}</span>
+                            @endif
                             <span>
                                 <span class="block font-semibold text-ink-900">{{ $t['name'] }}</span>
-                                <span class="block text-xs text-ink-500">{{ $t['service'] }} · {{ $t['year'] }}</span>
+                                <span class="block text-xs text-ink-500">{{ collect([$t['service'], $t['year']])->filter()->implode(' · ') }}</span>
                             </span>
                         </figcaption>
                     </figure>

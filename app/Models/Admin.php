@@ -38,6 +38,7 @@ class Admin extends Authenticatable
             'offers' => ['Offres de voyage', 'Créer, modifier, masquer et supprimer les offres.'],
             'posts' => ['Conseils & actualités', 'Écrire, modifier et supprimer les articles.'],
             'faqs' => ['Questions fréquentes', 'Gérer les questions-réponses et leur ordre.'],
+            'testimonials' => ['Témoignages', 'Ajouter, modifier, masquer et supprimer les témoignages clients.'],
             'content' => ['Textes du site', 'Modifier les textes des pages.'],
             'media' => ['Images', 'Changer le logo et les images du site.'],
             'branding' => ['Identité & couleurs', 'Nom de l’entreprise et couleurs de la charte.'],
@@ -49,7 +50,7 @@ class Admin extends Authenticatable
     public const PRESETS = [
         'accueil' => ['Accueil & suivi clients', ['dashboard', 'requests.view', 'requests.manage', 'contacts.view']],
         'marketing' => ['Marketing', ['dashboard', 'requests.view', 'requests.export', 'contacts.view', 'contacts.export', 'offers', 'posts']],
-        'contenu' => ['Contenu du site', ['offers', 'posts', 'faqs', 'content', 'media']],
+        'contenu' => ['Contenu du site', ['offers', 'posts', 'faqs', 'testimonials', 'content', 'media']],
         'complet' => ['Tout (sauf les utilisateurs)', null],
     ];
 
@@ -140,7 +141,7 @@ class Admin extends Authenticatable
     {
         foreach ([
             'dashboard' => 'admin.dashboard', 'requests.view' => 'admin.demandes', 'contacts.view' => 'admin.contacts',
-            'offers' => 'admin.offers', 'posts' => 'admin.posts', 'faqs' => 'admin.faqs', 'content' => 'admin.content',
+            'offers' => 'admin.offers', 'posts' => 'admin.posts', 'faqs' => 'admin.faqs', 'testimonials' => 'admin.testimonials', 'content' => 'admin.content',
             'media' => 'admin.media', 'branding' => 'admin.branding', 'settings' => 'admin.settings',
         ] as $permission => $route) {
             if ($this->allows($permission)) {

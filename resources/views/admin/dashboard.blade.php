@@ -220,6 +220,7 @@
         @foreach ([
             ['admin.offers', 'sun', 'Offres de voyage', $offersOnline . ' offre(s) en ligne. Ajouter, modifier, masquer.'],
             ['admin.posts', 'book-open', 'Conseils & actualités', $postsOnline . ' article(s) en ligne. Écrire, modifier, supprimer.'],
+            ['admin.testimonials', 'quote', 'Témoignages', 'Ajouter, modifier ou masquer les avis de vos clients.'],
             ['admin.branding', 'palette', 'Nom & couleurs', 'Nom de l’entreprise et charte graphique du site.'],
             ['admin.content', 'file-text', 'Modifier les textes', 'Titres, descriptions, FAQ… en français et en anglais.'],
             ['admin.media', 'image', 'Changer les images', 'Logo, photo d’accueil, équipe, services.'],

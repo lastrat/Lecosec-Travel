@@ -85,14 +85,21 @@
         <div class="container">
             <p class="eyebrow mb-4">{{ __('content.home.testimonials_eyebrow') }}</p>
             <h2 class="text-display-md">{{ __('content.home.testimonials_title') }}</h2>
-            <div class="mt-10 grid gap-5 md:grid-cols-3">
+            <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($testimonials as $t)
                     <figure class="flex flex-col rounded-3xl border border-line bg-paper p-7">
                         <x-icon name="quote" :size="28" class="text-accent" />
                         <blockquote class="mt-4 flex-1 text-[15px] leading-relaxed text-ink-700">{{ $t['text'] }}</blockquote>
-                        <figcaption class="mt-6 border-t border-line pt-5">
-                            <span class="block font-semibold text-ink-900">{{ $t['name'] }}</span>
-                            <span class="block text-xs text-ink-500">{{ $t['service'] }} · {{ $t['year'] }}</span>
+                        <figcaption class="mt-6 flex items-center gap-3 border-t border-line pt-5">
+                            @if (!empty($t['photo']))
+                                <img src="{{ $t['photo'] }}" alt="" class="h-11 w-11 shrink-0 rounded-full object-cover" loading="lazy" width="44" height="44">
+                            @else
+                                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-900 font-display font-bold text-white">{{ mb_strtoupper(mb_substr($t['name'], 0, 1)) }}</span>
+                            @endif
+                            <span>
+                                <span class="block font-semibold text-ink-900">{{ $t['name'] }}</span>
+                                <span class="block text-xs text-ink-500">{{ collect([$t['service'], $t['year']])->filter()->implode(' · ') }}</span>
+                            </span>
                         </figcaption>
                     </figure>
                 @endforeach

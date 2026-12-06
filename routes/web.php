@@ -165,6 +165,17 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
         Route::delete('/faq/{faq}', [Admin\FaqController::class, 'destroy'])->whereNumber('faq')->name('faqs.destroy');
     });
 
+    Route::middleware('can.admin:testimonials')->group(function () {
+        Route::get('/temoignages', [Admin\TestimonialController::class, 'index'])->name('testimonials');
+        Route::get('/temoignages/nouveau', [Admin\TestimonialController::class, 'create'])->name('testimonials.create');
+        Route::post('/temoignages', [Admin\TestimonialController::class, 'store'])->name('testimonials.store');
+        Route::get('/temoignages/{testimonial}', [Admin\TestimonialController::class, 'edit'])->whereNumber('testimonial')->name('testimonials.edit');
+        Route::put('/temoignages/{testimonial}', [Admin\TestimonialController::class, 'update'])->whereNumber('testimonial')->name('testimonials.update');
+        Route::post('/temoignages/{testimonial}/toggle', [Admin\TestimonialController::class, 'toggle'])->whereNumber('testimonial')->name('testimonials.toggle');
+        Route::post('/temoignages/{testimonial}/deplacer/{direction}', [Admin\TestimonialController::class, 'move'])->whereNumber('testimonial')->whereIn('direction', ['haut', 'bas'])->name('testimonials.move');
+        Route::delete('/temoignages/{testimonial}', [Admin\TestimonialController::class, 'destroy'])->whereNumber('testimonial')->name('testimonials.destroy');
+    });
+
     Route::middleware('can.admin:media')->group(function () {
         Route::get('/images', [Admin\MediaController::class, 'index'])->name('media');
         Route::post('/images', [Admin\MediaController::class, 'update'])->name('media.update');

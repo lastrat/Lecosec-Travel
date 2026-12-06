@@ -57,6 +57,7 @@ sont redirigées en 301 dans `routes/web.php`, pour conserver le référencement
 | Offres de voyage | Administration → Offres de voyage (table `offers`) |
 | Articles (conseils & actualités) | Administration → Conseils & actualités (table `posts`) |
 | FAQ (page FAQ, accueil, assistant) | Administration → Questions fréquentes (table `faqs`) |
+| Témoignages (accueil, page L'agence) | Administration → Témoignages (table `testimonials`) |
 | Menu | généré automatiquement à partir du contenu (`app/Support/Site.php`) |
 
 Les fichiers ci-dessus contiennent les **valeurs d'origine**. L'administration peut les
@@ -86,6 +87,7 @@ l'erreur est journalisée sans être montrée au visiteur.
 | Offres de voyage | créer / modifier (FR/EN), affiche (WebP), dates, « visible jusqu'au » (l'offre disparaît seule), masquer, dupliquer, supprimer |
 | Conseils & actualités | écrire / modifier / supprimer des articles FR/EN, image de couverture, catégorie, service lié, source officielle, brouillon, publication programmée (date future), aperçu, duplication |
 | Questions fréquentes | ajouter / modifier / supprimer des questions-réponses FR/EN, ordre (flèches), masquer, affichage sur l'accueil, mots-clés et bouton pour l'assistant |
+| Témoignages | ajouter / modifier / supprimer, photo facultative, textes FR/EN, ordre (flèches), masquer, affichage sur l'accueil (3 premiers). Publication impossible sans cocher l'accord écrit du client |
 | Textes du site | tous les textes FR/EN, par rubrique (`app/Support/ContentSchema.php`) |
 | Images | logo, accueil, services, équipe, articles… par envoi de fichier ou lien https |
 | Charte graphique | couleurs (préréglage « Marine & rouge LECOSEC ») et nom de l'entreprise |

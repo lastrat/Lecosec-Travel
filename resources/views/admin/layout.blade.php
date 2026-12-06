@@ -12,6 +12,7 @@
             ['route' => 'admin.offers', 'match' => 'admin.offers*', 'icon' => 'sun', 'label' => 'Offres de voyage', 'perm' => 'offers'],
             ['route' => 'admin.posts', 'match' => 'admin.posts*', 'icon' => 'book-open', 'label' => 'Conseils & actualités', 'perm' => 'posts'],
             ['route' => 'admin.faqs', 'match' => 'admin.faqs*', 'icon' => 'message-circle', 'label' => 'Questions fréquentes', 'perm' => 'faqs'],
+            ['route' => 'admin.testimonials', 'match' => 'admin.testimonials*', 'icon' => 'quote', 'label' => 'Témoignages', 'perm' => 'testimonials'],
             ['route' => 'admin.branding', 'match' => 'admin.branding*', 'icon' => 'palette', 'label' => 'Identité & couleurs', 'perm' => 'branding'],
             ['route' => 'admin.content', 'match' => 'admin.content*', 'icon' => 'file-text', 'label' => 'Textes du site', 'perm' => 'content'],
             ['route' => 'admin.media', 'match' => 'admin.media*', 'icon' => 'image', 'label' => 'Images', 'perm' => 'media'],
